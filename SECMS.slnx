@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SECMS.Api/SECMS.Api.csproj" />
+    <Project Path="src/SECMS.Domain/SECMS.Domain.csproj" />
+    <Project Path="src/SECMS.Infrastructure/SECMS.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SECMS.Tests/SECMS.Tests.csproj" />
+  </Folder>
+</Solution>

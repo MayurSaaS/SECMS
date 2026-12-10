@@ -1,0 +1,65 @@
+# Production Govt Cloud Reference Stack (1 - 1.5 Crore Wristbands/Day)
+# Deploy on NIC MeghRaj / MeitY GCC / State Data Center Kubernetes or Docker Swarm
+services:
+  secms-api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Secms__SecuritiWebhookUrl: "${SECURITI_WEBHOOK_URL:-}"
+      Secms__SecuritiApiKey: "${SECURITI_API_KEY:-}"
+    depends_on:
+      - valkey
+      - postgres-core
+      - clickhouse
+      - redpanda
+
+  postgres-pii-vault:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: secms_pii_vault
+      POSTGRES_USER: secms_vault_svc
+      POSTGRES_PASSWORD: "${VAULT_DB_PASSWORD:-ChangeMeInHSM}"
+    networks:
+      - isolated-vault-net
+
+  postgres-core:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: secms_core
+      POSTGRES_USER: secms_core_svc
+      POSTGRES_PASSWORD: "${CORE_DB_PASSWORD:-ChangeMeInHSM}"
+    networks:
+      - core-net
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--appendonly", "yes"]
+    networks:
+      - core-net
+
+  redpanda:
+    image: redpandadata/redpanda:v24.2.4
+    command: ["redpanda", "start", "--smp", "2", "--memory", "2G", "--overprovisioned"]
+    networks:
+      - core-net
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8-alpine
+    networks:
+      - core-net
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    networks:
+      - isolated-vault-net
+
+networks:
+  isolated-vault-net:
+    driver: bridge
+  core-net:
+    driver: bridge

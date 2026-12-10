@@ -361,3 +361,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Runtime SQLite databases & local SECMS data files
+*.db
+*.db-shm
+*.db-wal
+src/SECMS.Api/data/

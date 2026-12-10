@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SECMS Admin &amp; Operations Control Panel</title>
+  <link rel="stylesheet" href="/styles.css?v=6" />
+</head>
+<body>
+  <div class="gov-ribbon"></div>
+  <div class="utility-bar">
+    <span><strong>SECMS Admin &amp; Operations Control Panel</strong> • Authenticated Session</span>
+    <span>Counter Issuance • Command &amp; Control • Admin Masters • DPDP Governance</span>
+  </div>
+  <header>
+    <div class="brand-wrap">
+      <button type="button" class="secondary sidebar-toggle-btn" onclick="toggleAdminSidebar()" aria-label="Toggle Menu">☰ Menu</button>
+      <div class="brand-emblem" title="SECMS — Smart Event & Crowd Management">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12a7 7 0 0 1 14 0"/>
+          <path d="M8.5 12a3.5 3.5 0 0 1 7 0"/>
+          <circle cx="12" cy="12" r="1.3" fill="currentColor"/>
+          <path d="M4 18h16M7 15v3M12 15v3M17 15v3"/>
+        </svg>
+      </div>
+      <div class="brand">
+        <h1><span class="brand-kicker">SECMS</span>Admin &amp; Operations Control Panel</h1>
+        <p>Smart Event &amp; Crowd Management • Role-Based Control Dashboard</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="pill ok" id="liveStreamBadge">Live Telemetry: Connecting...</span>
+      <span class="pill" id="loggedInUserBadge">Checking session...</span>
+      <button type="button" class="danger" onclick="logoutStaff()">Logout</button>
+      <a href="/index.html" class="secondary">Home</a>
+    </div>
+  </header>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-group" data-section="counter">
+        <div class="sidebar-group-title">Counter Operations</div>
+        <button type="button" class="nav-item active" data-tab="counter-qr" data-section="counter" data-title="QR Pass → Wristband Issuance" data-desc="Verify digital QR passes and bind waterproof IP68 RFID wristbands at entry counters.">
+          <span class="nav-dot"></span> QR Wristband Issue
+        </button>
+        <button type="button" class="nav-item" data-tab="counter-walkin" data-section="counter" data-title="Walk-In Visitor Registration &amp; Issue" data-desc="Register citizens or NRIs on the spot with Aadhaar / Passport verification and issue a wristband immediately.">
+          <span class="nav-dot"></span> Walk-In Register &amp; Issue
+        </button>
+        <button type="button" class="nav-item" data-tab="counter-pool" data-section="counter" data-title="Waterproof Reusable Wristband Pool" data-desc="Search, page, return, and UV-C sanitize reusable IP68 RFID wristbands across reuse cycles.">
+          <span class="nav-dot"></span> Wristband Pool &amp; UV-C
+        </button>
+      </div>
+
+      <div class="sidebar-group" data-section="command">
+        <div class="sidebar-group-title">Command &amp; Control</div>
+        <button type="button" class="nav-item" data-tab="command-map" data-section="command" data-title="Live Venue Crowd Map &amp; Gate Simulator" data-desc="Real-time zone occupancy telemetry, one-click STOP ENTRY gate controls, and high-throughput simulator.">
+          <span class="nav-dot"></span> Live Crowd Map &amp; Zones
+        </button>
+        <button type="button" class="nav-item" data-tab="command-search" data-section="command" data-title="Search Visitor &amp; Emergency Profile" data-desc="Locate any visitor by name, mobile, group, booking, or wristband TID with blood group, medical history &amp; movement trail.">
+          <span class="nav-dot"></span> Search &amp; Track Anyone
+        </button>
+        <button type="button" class="nav-item" data-tab="command-live" data-section="command" data-title="Live Active Wristbands Monitor" data-desc="Inspect active wristbands inside each zone and trace individual gate-by-gate movement timelines.">
+          <span class="nav-dot"></span> Live Active Wristbands
+        </button>
+      </div>
+
+      <div class="sidebar-group" data-section="admin">
+        <div class="sidebar-group-title">Admin Masters &amp; View All</div>
+        <button type="button" class="nav-item" data-tab="admin-events" data-section="admin" data-title="Event, Venue &amp; Floor Plan Master" data-desc="Manage configured events, venue details, floor plans, and Event Area / Food Counter labels.">
+          <span class="nav-dot"></span> Event, Venue &amp; Floor Plan
+        </button>
+        <button type="button" class="nav-item" data-tab="admin-zones" data-section="admin" data-title="Zone Capacity Master" data-desc="Manage venue zones, maximum occupancy caps, and warning/critical thresholds.">
+          <span class="nav-dot"></span> Zone Capacity Master
+        </button>
+        <button type="button" class="nav-item" data-tab="admin-gates" data-section="admin" data-title="RFID Gates Master" data-desc="Manage physical UHF RFID gate portals, zone mappings, and ingress/egress directions.">
+          <span class="nav-dot"></span> RFID Gates Master
+        </button>
+        <button type="button" class="nav-item" data-tab="admin-slots" data-section="admin" data-title="Time Slots Master" data-desc="Manage advance booking dates, time windows, entry gates, and slot capacities.">
+          <span class="nav-dot"></span> Time Slots Master
+        </button>
+        <button type="button" class="nav-item" data-tab="admin-users" data-section="admin" data-title="Staff Users &amp; Role Credentials" data-desc="Manage Counter, Command Center, and Admin/DPO user credentials and access status.">
+          <span class="nav-dot"></span> Staff Users &amp; Roles
+        </button>
+        <button type="button" class="nav-item" data-tab="admin-batch" data-section="admin" data-title="Provision Waterproof Wristband Batch" data-desc="Mint and enroll new reusable IP68 Dual UHF+NFC wristband hardware batches into inventory.">
+          <span class="nav-dot"></span> Wristband Batch Inventory
+        </button>
+        <button type="button" class="nav-item" data-tab="admin-summary" data-section="admin" data-title="System-Wide Cumulative Summary (View All)" data-desc="Full-window executive overview of registrations, bookings, wristband reuse cycles, and crowd analytics.">
+          <span class="nav-dot"></span> Cumulative Summary (View All)
+        </button>
+      </div>
+
+      <div class="sidebar-group" data-section="dpdp">
+        <div class="sidebar-group-title">DPDP Act 2023 &amp; Securiti</div>
+        <button type="button" class="nav-item" data-tab="dpdp-dsr" data-section="dpdp" data-title="Citizen Privacy Notice &amp; DSR / Purge" data-desc="Plain-language citizen notice, Data Principal Access/Correction/Erasure, and post-event PII purge.">
+          <span class="nav-dot"></span> Citizen Notice &amp; DSR Purge
+        </button>
+        <button type="button" class="nav-item" data-tab="dpdp-audit" data-section="dpdp" data-title="Securiti DSPM, Encrypted Vault &amp; Audit Log" data-desc="Searchable &amp; paginated Securiti DSPM map, AES-GCM tokenized PII vault, and audit trail.">
+          <span class="nav-dot"></span> Vault, DSPM &amp; Audit Trail
+        </button>
+      </div>
+    </aside>
+
+    <section class="admin-content">
+      <div class="admin-topbar">
+        <div>
+          <div class="breadcrumb" id="adminPageSection">COUNTER OPERATIONS</div>
+          <h2 id="adminPageTitle">QR Pass → Wristband Issuance</h2>
+          <p id="adminPageDesc">Verify digital QR passes and bind waterproof IP68 RFID wristbands at entry counters.</p>
+        </div>
+        <div class="btn-wrap">
+          <a class="secondary" href="/api/reports/cumulative.csv">Download Cumulative CSV</a>
+        </div>
+      </div>
+
+      <!-- 1A. COUNTER: QR WRISTBAND ISSUANCE -->
+      <section id="tab-counter-qr" class="panel active">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Scan &amp; Issue Waterproof RFID Wristband for QR Pass</h2>
+            <p style="color:var(--muted); font-size:0.83rem;">
+              Scan a visitor's QR pass (or pick a recent booking on the right), verify HMAC signature, and issue a reusable IP68 wristband.
+            </p>
+
+            <div class="row">
+              <button type="button" class="secondary" onclick="connectWebSerial()">Connect USB/Serial RFID Reader</button>
+              <span class="pill" id="serialStatus">Reader: Software Simulator Mode</span>
+            </div>
+
+            <label>Scanned Signed QR Token</label>
+            <textarea id="counterQrToken" placeholder="Paste QR token or click 'Use QR' from Pending & Recent Bookings..."></textarea>
+
+            <div class="row">
+              <div>
+                <label>Counter ID</label>
+                <input id="counterId" value="COUNTER-A01" />
+              </div>
+              <div>
+                <label>Wristband Hardware TID (or AUTO)</label>
+                <input id="counterTid" value="AUTO" />
+              </div>
+            </div>
+
+            <div class="row mt-12">
+              <button type="button" class="secondary" onclick="verifyQrOnly()">1. Verify QR Pass</button>
+              <button type="button" class="primary" onclick="issueWristband()">2. Tap &amp; Issue RFID Wristband</button>
+            </div>
+            <div id="counterFeedback"></div>
+          </div>
+
+          <div class="card">
+            <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+              <h2 style="margin:0;">Pending &amp; Recent QR Bookings</h2>
+              <button type="button" class="secondary" onclick="loadRecentBookings()">Refresh Bookings</button>
+            </div>
+            <div id="recentBookingsToolbar"></div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Booking ID</th><th>Group</th><th>Slot</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="recentBookingsBody"></tbody>
+              </table>
+            </div>
+            <div id="recentBookingsPager"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1B. COUNTER: ASSISTED WALK-IN REGISTRATION -->
+      <section id="tab-counter-walkin" class="panel">
+        <div class="card">
+          <h2>Counter Assisted Walk-In Registration + Immediate RFID Issue</h2>
+          <p style="color:var(--muted); font-size:0.83rem;">
+            Authorised counter staff can register walk-in citizens/NRIs (without smartphones) and issue their waterproof wristband in one step.
+          </p>
+
+          <div class="row">
+            <div>
+              <label>ID Type</label>
+              <select id="cIdType" onchange="onCounterIdTypeChange()">
+                <option value="AadhaarUid">UID (Aadhaar)</option>
+                <option value="NriPassport">NRI Passport</option>
+              </select>
+            </div>
+            <div>
+              <label>Verification Method</label>
+              <select id="cVerifyMethod">
+                <option value="AadhaarSandboxOtp">Aadhaar Verhoeff + Counter Check</option>
+                <option value="AadhaarOfflineXml">UIDAI Offline XML</option>
+              </select>
+            </div>
+            <div class="btn-wrap" style="align-self:end;">
+              <button type="button" class="secondary" onclick="fillCounterAadhaar()">Fill Valid Aadhaar</button>
+              <button type="button" class="secondary" onclick="fillCounterMrz()">Fill NRI Passport MRZ</button>
+            </div>
+          </div>
+
+          <label>Aadhaar Number / Offline XML / Passport MRZ</label>
+          <input id="cIdInput" placeholder="12-digit Aadhaar or Passport" />
+
+          <div class="row">
+            <div>
+              <label>Full Name</label>
+              <input id="cFullName" value="Ramesh Kulkarni" />
+            </div>
+            <div>
+              <label>Gender</label>
+              <select id="cGender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label>Current Mobile</label>
+              <input id="cPhone" value="+91-9820011223" />
+            </div>
+            <div>
+              <label>Country</label>
+              <input id="cCountry" value="IND" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Emergency Contact Name</label>
+              <input id="cEmergName" value="Sunita Kulkarni" />
+            </div>
+            <div>
+              <label>Emergency Mobile</label>
+              <input id="cEmergPhone" value="+91-9820011224" />
+            </div>
+            <div>
+              <label>Blood Group</label>
+              <select id="cBloodGroup">
+                <option value="Unknown">Unknown</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+              </select>
+            </div>
+            <div>
+              <label>Medical History / Allergies</label>
+              <input id="cMedicalHistory" placeholder="e.g., None, Asthma, Diabetes..." />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Family / Group Name</label>
+              <input id="cGroupName" value="Kulkarni Family" />
+            </div>
+            <div>
+              <label>Group ID (Optional)</label>
+              <input id="cGroupId" placeholder="Auto-generated if blank" />
+            </div>
+            <div>
+              <label>Visit Slot</label>
+              <select id="cSlotSelect"></select>
+            </div>
+            <div>
+              <label>Wristband TID</label>
+              <input id="cTid" value="AUTO" />
+            </div>
+          </div>
+
+          <div class="checkbox-row mt-12">
+            <input type="checkbox" id="cConsent" checked />
+            <label for="cConsent" style="margin:0;">Visitor has read and accepted the DPDP privacy notice.</label>
+          </div>
+
+          <div class="row mt-12">
+            <button type="button" class="primary" onclick="counterRegisterAndIssue()">Register Visitor &amp; Issue RFID Wristband Now</button>
+          </div>
+          <div id="counterWalkInFeedback"></div>
+        </div>
+      </section>
+
+      <!-- 1C. COUNTER: WRISTBAND POOL & UV-C SANITIZATION -->
+      <section id="tab-counter-pool" class="panel">
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <h2 style="margin:0;">Waterproof Reusable Wristband Pool (IP68 Silicone / Dual UHF+NFC)</h2>
+            <div class="btn-wrap">
+              <button type="button" class="success" onclick="sanitizeAllReturned()">UV-C Sanitize All Returned</button>
+              <button type="button" class="secondary" onclick="loadWristbands()">Refresh Pool</button>
+            </div>
+          </div>
+          <div id="wristbandPoolToolbar"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Hardware TID</th><th>Status</th><th>Reuse Count</th><th>Active Booking</th><th>Waterproof Rating</th><th>Actions</th></tr></thead>
+              <tbody id="wristbandPoolBody"></tbody>
+            </table>
+          </div>
+          <div id="wristbandPoolPager"></div>
+        </div>
+      </section>
+
+      <!-- 2A. COMMAND: LIVE CROWD MAP & SIMULATOR -->
+      <section id="tab-command-map" class="panel">
+        <div class="grid-4" id="commandKpis"></div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;">Live Venue Crowd Map &amp; Zone Entry Control</h2>
+              <p style="margin:2px 0 0; font-size:0.82rem; color:var(--muted);">
+                Click <strong>View Inside</strong> on any zone to inspect active wristbands inside it, or click <strong>STOP ENTRY</strong> to immediately halt incoming gate traffic.
+              </p>
+            </div>
+            <div class="btn-wrap">
+              <button type="button" class="secondary" onclick="filterZoneWristbands('')">View All Active Wristbands</button>
+              <a class="primary" href="/api/reports/cumulative.csv">Download Cumulative CSV</a>
+            </div>
+          </div>
+          <div class="grid-3" id="zoneMapCards"></div>
+        </div>
+
+        <div class="card mt-18">
+          <h2>RFID Gate &amp; Crowd Throughput Simulator (POC Stress Test)</h2>
+          <div class="row">
+            <select id="simGateSelect"></select>
+            <input id="simTidInput" placeholder="Wristband TID (e.g., E2801170200000000001)" />
+            <button type="button" class="secondary" onclick="simulateSingleGateRead()">Walk Through Gate (1 Read)</button>
+            <button type="button" class="primary" onclick="runBurstSim(5000)">Burst 5,000 Events</button>
+            <button type="button" class="primary" onclick="runBurstSim(15000)">Burst 15,000 Events</button>
+            <button type="button" class="success" id="streamToggleBtn" onclick="toggleSimStream()">Start Live Stream (250/s)</button>
+          </div>
+          <div id="simResult"></div>
+        </div>
+      </section>
+
+      <!-- 2B. COMMAND: SEARCH ANYONE & EMERGENCY LOOKUP -->
+      <section id="tab-command-search" class="panel">
+        <div class="card">
+          <h2>Search Anyone &amp; Full Movement History</h2>
+          <p style="color:var(--muted); font-size:0.82rem;">
+            Search by Visitor Name, Mobile, Family/Group ID, Booking ID, or Wristband TID (all lookups are DPDP audit-logged).
+          </p>
+          <div class="row">
+            <input id="searchQuery" placeholder="e.g., Aarav, GRP-, BKG-, or E280..." />
+            <button type="button" class="primary" onclick="searchAnyone()">Search &amp; Track</button>
+          </div>
+          <div id="searchResults" class="mt-12"></div>
+        </div>
+      </section>
+
+      <!-- 2C. COMMAND: LIVE ACTIVE WRISTBANDS -->
+      <section id="tab-command-live" class="panel">
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <h2 style="margin:0;">Live Wristbands on Screen (<span id="activeZoneLabel">All Zones</span>)</h2>
+            <div class="btn-wrap">
+              <button type="button" class="secondary" onclick="filterZoneWristbands('')">Show All Zones</button>
+              <button type="button" class="secondary" onclick="loadActiveWristbands()">Refresh</button>
+            </div>
+          </div>
+          <div id="activeWristbandsToolbar"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Wristband</th><th>Group</th><th>Current Location</th><th>Last Gate</th><th>History</th></tr></thead>
+              <tbody id="activeWristbandsBody"></tbody>
+            </table>
+          </div>
+          <div id="activeWristbandsPager"></div>
+          <div id="selectedHistoryPanel" class="mt-12"></div>
+        </div>
+      </section>
+
+      <!-- 3A. ADMIN: EVENT, VENUE & FLOOR PLAN MASTER (SEPARATE LIST + ADD/EDIT VIEWS) -->
+      <section id="tab-admin-events" class="panel">
+        <div id="eventsListView" class="card">
+          <div id="eventsListFeedback"></div>
+          <div id="eventsToolbar"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Event ID</th><th>Title</th><th>Dates</th><th>Venue</th><th>Expected Footfall</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="adminEventsBody"></tbody>
+            </table>
+          </div>
+          <div id="eventsPager"></div>
+        </div>
+
+        <div id="eventsFormView" class="card" style="display:none;">
+          <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+            <h2 id="eventsFormTitle" style="margin:0;">Create New Event, Venue &amp; Floor Plan</h2>
+            <button type="button" class="secondary" onclick="showEventsList()">← Back to Event List</button>
+          </div>
+
+          <div class="row">
+            <div><label>Event ID (blank = auto)</label><input id="aeId" placeholder="EVT-2026-MAIN" /></div>
+            <div><label>Event Title</label><input id="aeTitle" placeholder="SMART EVENT &amp; CROWD SUMMIT 2026" /></div>
+            <div><label>Event Dates</label><input id="aeDates" placeholder="20-22 Dec 2026" /></div>
+            <div><label>Expected Capacity / Scale</label><input id="aeFootfall" placeholder="1–1.5 Crore Wristbands / Day" /></div>
+          </div>
+
+          <label>Event Description</label>
+          <textarea id="aeDesc" placeholder="Short overview shown in Event Glimpse section..."></textarea>
+
+          <div class="row">
+            <div><label>Venue Name</label><input id="aeVenueName" placeholder="GUCEC, Ahmedabad" /></div>
+            <div><label>Venue Size</label><input id="aeVenueSize" placeholder="15,000+ Sq. Meter (60 Acres)" /></div>
+          </div>
+          <label>Venue Full Address</label>
+          <input id="aeVenueAddr" placeholder="Gujarat University Convention &amp; Exhibition Centre, Ahmedabad" />
+          <label>Venue Highlights (Shown in Blue Showcase Card)</label>
+          <textarea id="aeVenueHighlights" placeholder="Key hall features, dining, waiting areas..."></textarea>
+          <label>Floor Plan Details &amp; Zone Notes</label>
+          <input id="aeFloorNotes" placeholder="Hall layout, food court, medical wing, RFID gates..." />
+
+          <div class="row">
+            <div><label>Event Area 1 Name</label><input id="aeArea1" placeholder="Main Stage &amp; Keynote Arena" /></div>
+            <div><label>Food Counter 1 Name</label><input id="aeFood1" placeholder="North Refreshment &amp; Water Court" /></div>
+            <div><label>Event Area 2 Name</label><input id="aeArea2" placeholder="Tech Pods &amp; Innovation Hub" /></div>
+          </div>
+          <div class="row">
+            <div><label>Food Counter 2 Name</label><input id="aeFood2" placeholder="Central Dining &amp; Beverage Plaza" /></div>
+            <div><label>Event Area 3 Name</label><input id="aeArea3" placeholder="Cultural &amp; Networking Arena" /></div>
+            <div><label>Food Counter 3 Name</label><input id="aeFood3" placeholder="South Food &amp; Rest Court" /></div>
+          </div>
+          <div class="row">
+            <div><label>Floor Plan Image URL (Optional)</label><input id="aeFloorImgUrl" placeholder="https://... or upload image →" /></div>
+            <div><label>Or Upload Floor Plan Image (PNG/JPG/SVG)</label><input id="aeFloorFile" type="file" accept="image/*" onchange="handleFloorPlanFile(event)" /></div>
+          </div>
+          <div class="checkbox-row mt-12">
+            <input type="checkbox" id="aeActive" checked />
+            <label for="aeActive" style="margin:0;">Set as Active Event on Public Home Page</label>
+          </div>
+          <div class="row mt-12">
+            <button type="button" class="primary" onclick="saveEventMaster()">Save / Publish Event &amp; Venue Details</button>
+            <button type="button" class="secondary" onclick="showEventsList()">Cancel</button>
+          </div>
+          <div id="aeFeedback"></div>
+        </div>
+      </section>
+
+      <!-- 3B. ADMIN: ZONE CAPACITY MASTER (SEPARATE LIST + ADD/EDIT VIEWS) -->
+      <section id="tab-admin-zones" class="panel">
+        <div id="zonesListView" class="card">
+          <div id="zonesListFeedback"></div>
+          <div id="zonesToolbar"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Zone ID</th><th>Zone Name</th><th>Max Capacity</th><th>Warn % / Crit %</th><th>Entry Status</th><th>Actions</th></tr></thead>
+              <tbody id="adminZonesBody"></tbody>
+            </table>
+          </div>
+          <div id="zonesPager"></div>
+        </div>
+
+        <div id="zonesFormView" class="card" style="display:none;">
+          <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+            <h2 id="zonesFormTitle" style="margin:0;">Create / Edit Venue Zone</h2>
+            <button type="button" class="secondary" onclick="showZonesList()">← Back to Zone List</button>
+          </div>
+          <div class="row">
+            <div><label>Zone ID</label><input id="azId" placeholder="Z-SANCTUM" /></div>
+            <div><label>Zone Display Name</label><input id="azName" placeholder="Main Event Hall" /></div>
+            <div><label>Max Capacity</label><input id="azCap" type="number" value="25000" /></div>
+          </div>
+          <div class="row">
+            <div><label>Warning Threshold %</label><input id="azWarn" type="number" value="75" /></div>
+            <div><label>Critical Threshold %</label><input id="azCrit" type="number" value="90" /></div>
+          </div>
+          <div class="row mt-12">
+            <button type="button" class="primary" onclick="saveZoneMaster()">Save Zone Master</button>
+            <button type="button" class="secondary" onclick="showZonesList()">Cancel</button>
+          </div>
+          <div id="azFeedback"></div>
+        </div>
+      </section>
+
+      <!-- 3C. ADMIN: RFID GATES MASTER (SEPARATE LIST + ADD/EDIT VIEWS) -->
+      <section id="tab-admin-gates" class="panel">
+        <div id="gatesListView" class="card">
+          <div id="gatesListFeedback"></div>
+          <div id="gatesToolbar"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Gate ID</th><th>Mapped Zone</th><th>Gate Name</th><th>Direction</th><th>Protocol</th><th>Actions</th></tr></thead>
+              <tbody id="adminGatesBody"></tbody>
+            </table>
+          </div>
+          <div id="gatesPager"></div>
+        </div>
+
+        <div id="gatesFormView" class="card" style="display:none;">
+          <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+            <h2 id="gatesFormTitle" style="margin:0;">Create / Edit RFID Gate Portal</h2>
+            <button type="button" class="secondary" onclick="showGatesList()">← Back to RFID Gate List</button>
+          </div>
+          <div class="row">
+            <div><label>Gate ID</label><input id="agId" placeholder="G-VIP-01" /></div>
+            <div><label>Mapped Zone ID</label><input id="agZone" placeholder="Z-SANCTUM" /></div>
+            <div><label>Gate Name</label><input id="agName" placeholder="VIP North UHF Portal" /></div>
+          </div>
+          <div class="row">
+            <div><label>Direction</label><select id="agDir"><option value="0">In</option><option value="1">Out</option></select></div>
+            <div><label>Reader Protocol</label><input id="agProto" value="LLRP-UHF-Gen2" /></div>
+          </div>
+          <div class="row mt-12">
+            <button type="button" class="primary" onclick="saveGateMaster()">Save RFID Gate</button>
+            <button type="button" class="secondary" onclick="showGatesList()">Cancel</button>
+          </div>
+          <div id="gatesFormFeedback"></div>
+        </div>
+      </section>
+
+      <!-- 3D. ADMIN: TIME SLOTS MASTER (SEPARATE LIST + ADD/EDIT VIEWS) -->
+      <section id="tab-admin-slots" class="panel">
+        <div id="slotsListView" class="card">
+          <div id="slotsListFeedback"></div>
+          <div id="slotsToolbar"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Slot ID</th><th>Visit Date</th><th>Time Window</th><th>Gate Code</th><th>Capacity</th><th>Reserved</th><th>Remaining</th><th>Actions</th></tr></thead>
+              <tbody id="adminSlotsBody"></tbody>
+            </table>
+          </div>
+          <div id="slotsPager"></div>
+        </div>
+
+        <div id="slotsFormView" class="card" style="display:none;">
+          <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+            <h2 id="slotsFormTitle" style="margin:0;">Create / Edit Time Slot</h2>
+            <button type="button" class="secondary" onclick="showSlotsList()">← Back to Time Slot List</button>
+          </div>
+          <div class="row">
+            <div><label>Slot ID</label><input id="asId" placeholder="20261210-S6" /></div>
+            <div><label>Visit Date</label><input id="asDate" type="date" /></div>
+            <div><label>Time Window</label><input id="asLabel" value="21:00 - 23:00" /></div>
+          </div>
+          <div class="row">
+            <div><label>Gate Code</label><input id="asGate" value="GATE-A" /></div>
+            <div><label>Total Capacity</label><input id="asCap" type="number" value="200000" /></div>
+          </div>
+          <div class="row mt-12">
+            <button type="button" class="primary" onclick="saveSlotMaster()">Save Time Slot</button>
+            <button type="button" class="secondary" onclick="showSlotsList()">Cancel</button>
+          </div>
+          <div id="slotsFormFeedback"></div>
+        </div>
+      </section>
+
+      <!-- 3E. ADMIN: STAFF USERS & ROLES (SEPARATE LIST + ADD/EDIT VIEWS) -->
+      <section id="tab-admin-users" class="panel">
+        <div id="usersListView" class="card">
+          <div id="usersListFeedback"></div>
+          <div id="usersToolbar"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Login ID</th><th>Full Name</th><th>Role</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+          <div id="usersPager"></div>
+        </div>
+
+        <div id="usersFormView" class="card" style="display:none;">
+          <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+            <h2 id="usersFormTitle" style="margin:0;">Create / Edit Staff User</h2>
+            <button type="button" class="secondary" onclick="showUsersList()">← Back to Staff List</button>
+          </div>
+          <div class="row">
+            <div><label>Login ID</label><input id="auId" placeholder="e.g., counter02" /></div>
+            <div><label>Full Name</label><input id="auName" placeholder="Operator Name" /></div>
+            <div>
+              <label>Role</label>
+              <select id="auRole">
+                <option value="0">CounterOperator</option>
+                <option value="1">CommandCenter</option>
+                <option value="2">AdminDpo</option>
+              </select>
+            </div>
+            <div><label id="auPassLabel">Password (min 6 chars)</label><input id="auPass" type="password" placeholder="Set password" /></div>
+          </div>
+          <div class="row mt-12">
+            <button type="button" class="primary" onclick="createStaffUser()">Save Staff User</button>
+            <button type="button" class="secondary" onclick="showUsersList()">Cancel</button>
+          </div>
+          <div id="userAdminFeedback"></div>
+        </div>
+      </section>
+
+      <!-- 3F. ADMIN: WRISTBAND BATCH INVENTORY -->
+      <section id="tab-admin-batch" class="panel">
+        <div class="card">
+          <h2>Provision Waterproof Wristband Inventory Batch</h2>
+          <p style="color:var(--muted); font-size:0.84rem;">
+            Add newly manufactured IP68 waterproof UHF+NFC wristband hardware batches to the InStock issuance pool.
+          </p>
+          <div class="row">
+            <div><label>Batch Name</label><input id="abBatch" value="BATCH-2026-NEW" /></div>
+            <div><label>Quantity (1–5000)</label><input id="abCount" type="number" value="50" /></div>
+            <div class="btn-wrap" style="align-self:end;">
+              <button type="button" class="primary" onclick="provisionBatch()">Provision IP68 Wristbands</button>
+            </div>
+          </div>
+          <div id="batchFeedback"></div>
+        </div>
+      </section>
+
+      <!-- 3G. ADMIN: SYSTEM-WIDE CUMULATIVE SUMMARY (VIEW ALL) -->
+      <section id="tab-admin-summary" class="panel">
+        <div class="grid-4" id="adminSummaryKpis"></div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <h2 style="margin:0;">System-Wide Cumulative Summary (View All)</h2>
+            <div class="btn-wrap">
+              <a class="primary" href="/api/reports/cumulative.csv">Download Cumulative CSV</a>
+              <button type="button" class="secondary" onclick="loadAdminAll()">Refresh All</button>
+            </div>
+          </div>
+          <pre id="adminSummaryJson" class="mono" style="background:#f8fafc; border:1px solid #e2e8f0; padding:14px; border-radius:8px; max-height:520px; overflow:auto;"></pre>
+        </div>
+      </section>
+
+      <!-- 4A. DPDP: CITIZEN PRIVACY NOTICE & DSR / PURGE -->
+      <section id="tab-dpdp-dsr" class="panel">
+        <div class="card">
+          <h2>Plain-Language Citizen Privacy Promise (DPDP Act 2023)</h2>
+          <p style="font-size:0.86rem; color:var(--muted);">
+            Citizens and NRIs see only clear, everyday explanations—never technical encryption jargon—while our backend enforces full DPDP Act 2023 &amp; Securiti audit controls.
+          </p>
+          <div class="grid-2">
+            <div class="consent-box">
+              <strong>What Visitors See (Layman Privacy Summary)</strong>
+              <ul id="laymanDpdpList"></ul>
+            </div>
+            <div class="consent-box" style="background:#fefce8; border-color:#fde047;">
+              <strong>Data Principal Self-Service &amp; Post-Event Purge</strong>
+              <div class="row mt-12">
+                <input id="dsrTokenId" placeholder="Person Reference Token (PT-...)" />
+                <select id="dsrType">
+                  <option value="Access">Download / View My Info</option>
+                  <option value="Correction">Correct Mobile Number</option>
+                  <option value="Erasure">Erase My Personal Data</option>
+                  <option value="ConsentWithdraw">Withdraw Consent</option>
+                </select>
+              </div>
+              <div class="row mt-12">
+                <input id="dsrNewPhone" placeholder="New phone (for correction)" />
+                <button type="button" class="primary" onclick="submitDsr()">Run DPDP Request</button>
+                <button type="button" class="danger" onclick="purgeAllPostEventPii()">Post-Event Purge All PII</button>
+              </div>
+              <div id="dsrResult"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4B. DPDP: SECURITI DSPM, VAULT & AUDIT TRAIL -->
+      <section id="tab-dpdp-audit" class="panel">
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <h2 style="margin:0;">Securiti DSPM Data Classification Map (Audit Proof)</h2>
+            <button type="button" class="secondary" onclick="loadDpdpPanel()">Refresh</button>
+          </div>
+          <div id="dspmToolbar"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Data Store</th><th>Table</th><th>Classification</th><th>PII?</th><th>Safeguard</th></tr></thead>
+              <tbody id="dspmMapBody"></tbody>
+            </table>
+          </div>
+          <div id="dspmPager"></div>
+        </div>
+
+        <div class="grid-2 mt-18">
+          <div class="card">
+            <h2>Encrypted PII Vault</h2>
+            <div id="vaultToolbar"></div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Token</th><th>Type</th><th>Masked ID</th><th>Status</th></tr></thead>
+                <tbody id="vaultBody"></tbody>
+              </table>
+            </div>
+            <div id="vaultPager"></div>
+          </div>
+          <div class="card">
+            <h2>Immutable Access &amp; DPDP Audit Trail</h2>
+            <div id="auditToolbar"></div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Outcome</th></tr></thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
+            <div id="auditPager"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <footer class="portal-footer">
+    <span><strong>SECMS</strong> — Admin &amp; Operations Control Panel (.NET 10)</span>
+    <span><a href="/index.html">Home</a></span>
+  </footer>
+
+  <script src="/app.js?v=6"></script>
+</body>
+</html>

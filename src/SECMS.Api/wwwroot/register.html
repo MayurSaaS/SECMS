@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Public Visitor Self-Registration — SECMS</title>
+  <link rel="stylesheet" href="/styles.css?v=6" />
+</head>
+<body>
+  <div class="gov-ribbon"></div>
+  <div class="utility-bar">
+    <span><strong>SECMS Self-Registration Portal</strong> • Aadhaar &amp; NRI Passport Ready</span>
+    <span>DPDP Act 2023 Privacy Protected</span>
+  </div>
+  <header>
+    <div class="brand-wrap">
+      <div class="brand-emblem" title="SECMS — Smart Event & Crowd Management">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12a7 7 0 0 1 14 0"/>
+          <path d="M8.5 12a3.5 3.5 0 0 1 7 0"/>
+          <circle cx="12" cy="12" r="1.3" fill="currentColor"/>
+          <path d="M4 18h16M7 15v3M12 15v3M17 15v3"/>
+        </svg>
+      </div>
+      <div class="brand">
+        <h1><span class="brand-kicker">SECMS</span>Visitor Self-Registration &amp; QR Pass</h1>
+        <p>Smart Event &amp; Crowd Management • UID / NRI Passport • Mobile &amp; Email OTP • Slot Booking</p>
+      </div>
+    </div>
+    <div class="badges" style="flex-wrap:nowrap;">
+      <select id="consentLang" style="width:auto; min-width:115px;" onchange="loadLaymanDpdpNotice()">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+      </select>
+      <a href="/index.html" class="secondary" style="white-space:nowrap;" title="Portal Home">Home</a>
+      <a href="/login.html" class="secondary" style="white-space:nowrap;" title="Officials &amp; Command Login">Login</a>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <div class="tab-group">
+      <button type="button" class="tab-btn active" data-step="1" onclick="goToStep(1)"><span class="step-num">1</span> Verify UID / Passport</button>
+      <button type="button" class="tab-btn" data-step="2" onclick="goToStep(2)"><span class="step-num">2</span> Details, Emergency &amp; Group</button>
+      <button type="button" class="tab-btn" data-step="3" onclick="goToStep(3)"><span class="step-num">3</span> Verify Mobile &amp; Email</button>
+      <button type="button" class="tab-btn" data-step="4" onclick="goToStep(4)"><span class="step-num">4</span> Slot, CAPTCHA &amp; Consent</button>
+      <button type="button" class="tab-btn" id="tabStep5" data-step="5" style="display:none;" onclick="goToStep(5)"><span class="step-num">5</span> Digital QR Pass</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- FULL-WIDTH 5-TAB STEP WIZARD -->
+    <div class="card">
+        <!-- STEP 1 TAB -->
+        <section id="step-1" class="panel active">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <h2 style="margin:0;">Step 1: Verify UID (Aadhaar) or NRI Passport</h2>
+            <button type="button" class="primary" style="flex:0 0 auto; width:auto;" onclick="goToStep(2)">Next: Details &amp; Group →</button>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Visitor Category &amp; ID Type</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <select id="idType" onchange="onIdTypeChange()" style="flex:1;">
+                  <option value="AadhaarUid">Indian Resident — UID (Aadhaar)</option>
+                  <option value="NriPassport">NRI / Foreign Visitor — Passport</option>
+                </select>
+                <button type="button" class="secondary" style="flex:0 0 auto; white-space:nowrap;" onclick="fillAadhaarSample()">Demo: Aadhaar</button>
+              </div>
+            </div>
+            <div>
+              <label>Verification Method</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <select id="verifyMethod" style="flex:1;">
+                  <option value="AadhaarSandboxOtp">Aadhaar Verhoeff + Sandbox Check</option>
+                  <option value="AadhaarOfflineXml">UIDAI Offline e-KYC XML</option>
+                </select>
+                <button type="button" class="secondary" style="flex:0 0 auto; white-space:nowrap;" onclick="fillPassportSample()">Demo: NRI Passport</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mt-12" style="align-items:flex-end;">
+            <div>
+              <label id="idLabel">12-Digit Aadhaar UID (or Offline e-KYC XML)</label>
+              <textarea id="idInput" style="min-height:48px;" placeholder="Enter 12-digit Aadhaar or Offline XML / Passport MRZ"></textarea>
+            </div>
+            <button type="button" class="primary" style="flex:0 0 auto; width:auto; margin-bottom:2px;" onclick="runLiveIdVerification()">Verify UID / Passport</button>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Full Name (as per ID)</label>
+              <input id="fullName" value="Aarav Sharma" />
+            </div>
+            <div>
+              <label>Country / Nationality</label>
+              <input id="countryCode" value="IND" />
+            </div>
+          </div>
+
+          <div id="idVerifyStepper" class="stepper"></div>
+        </section>
+
+        <!-- STEP 2 TAB -->
+        <section id="step-2" class="panel">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <h2 style="margin:0;">Step 2: Personal Details, Emergency Contact &amp; Family / Group</h2>
+            <div class="btn-wrap" style="display:flex; gap:8px;">
+              <button type="button" class="secondary" onclick="goToStep(1)">← Back</button>
+              <button type="button" class="primary" onclick="goToStep(3)">Next: Verify Mobile &amp; Email →</button>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Gender</label>
+              <select id="gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div>
+              <label>Date of Birth (Optional)</label>
+              <input type="date" id="dob" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Emergency Contact Person Name</label>
+              <input id="emergencyName" value="Priya Sharma" />
+            </div>
+            <div>
+              <label>Emergency Contact Phone Number</label>
+              <input id="emergencyPhone" value="+91-9876500001" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Blood Group (For Emergency Medical Help)</label>
+              <select id="bloodGroup">
+                <option value="Unknown">Unknown / Prefer not to say</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+              </select>
+            </div>
+            <div>
+              <label>Medical History / Allergies / Critical Conditions (Optional)</label>
+              <input id="medicalHistory" placeholder="e.g., None, Asthma, Diabetes, Penicillin allergy, Heart condition" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Family / Group Name</label>
+              <input id="groupName" value="Sharma Family" placeholder="e.g., Sharma Family or Group-A" />
+            </div>
+            <div>
+              <label>Group ID (Leave blank for new, or paste existing GRP-... to link family)</label>
+              <input id="groupId" placeholder="Auto-generated if blank (e.g., GRP-A1B2C3)" />
+            </div>
+          </div>
+
+        </section>
+
+        <!-- STEP 3 TAB -->
+        <section id="step-3" class="panel">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <h2 style="margin:0;">Step 3: Verify Current Mobile &amp; Current Email (Mandatory)</h2>
+            <div class="btn-wrap" style="display:flex; gap:8px;">
+              <button type="button" class="secondary" onclick="goToStep(2)">← Back</button>
+              <button type="button" class="primary" onclick="goToStep(4)">Next: Slot &amp; CAPTCHA →</button>
+            </div>
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted); margin:0 0 10px;">
+            Because UID/Passport records may carry an old phone or email, please verify your active mobile and email via OTP before booking.
+          </p>
+
+          <div class="row">
+            <div>
+              <label>Current Mobile Number</label>
+              <input id="phone" value="+91-9876543210" />
+            </div>
+            <div class="btn-wrap" style="align-self:end;">
+              <button type="button" class="secondary" onclick="sendOtp('Mobile')">Send Mobile OTP</button>
+            </div>
+          </div>
+          <div class="row mt-12" id="mobileOtpBox" style="display:none;">
+            <input id="mobileOtpCode" placeholder="Enter 6-digit Mobile OTP" />
+            <button type="button" class="success" onclick="verifyOtp('Mobile')">Verify Mobile OTP</button>
+            <span class="pill" id="mobileOtpStatus">Pending</span>
+          </div>
+
+          <div class="row mt-12">
+            <div>
+              <label>Current Email Address</label>
+              <input id="email" value="aarav.sharma@example.in" />
+            </div>
+            <div class="btn-wrap" style="align-self:end;">
+              <button type="button" class="secondary" onclick="sendOtp('Email')">Send Email OTP</button>
+            </div>
+          </div>
+          <div class="row mt-12" id="emailOtpBox" style="display:none;">
+            <input id="emailOtpCode" placeholder="Enter 6-digit Email OTP" />
+            <button type="button" class="success" onclick="verifyOtp('Email')">Verify Email OTP</button>
+            <span class="pill" id="emailOtpStatus">Pending</span>
+          </div>
+          <div id="otpSandboxBanner"></div>
+
+        </section>
+
+        <!-- STEP 4 TAB -->
+        <section id="step-4" class="panel">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <h2 style="margin:0;">Step 4: Select Date, Time Slot &amp; Security CAPTCHA</h2>
+            <div class="btn-wrap" style="display:flex; gap:8px;">
+              <button type="button" class="secondary" onclick="goToStep(3)">← Back</button>
+              <button type="button" class="primary" onclick="submitPublicRegistration()">Complete Registration &amp; Generate QR Pass</button>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Visit Date</label>
+              <input type="date" id="visitDate" onchange="loadSlots()" />
+            </div>
+            <div>
+              <label>Time Slot</label>
+              <select id="slotSelect"></select>
+            </div>
+          </div>
+
+          <div class="row mt-12">
+            <div id="captchaSvgWrap" class="btn-wrap"></div>
+            <div>
+              <label>Enter Security CAPTCHA Code</label>
+              <input id="captchaAnswer" placeholder="Enter 5 characters" />
+            </div>
+            <div class="btn-wrap" style="align-self:end;">
+              <button type="button" class="secondary" onclick="loadCaptcha()">Refresh</button>
+            </div>
+          </div>
+
+          <div class="consent-box">
+            <strong id="noticeTitle">Your Privacy &amp; Data Protection Promise (DPDP Act 2023)</strong>
+            <p id="noticeSummary" style="margin:6px 0;"></p>
+            <ul id="noticeHighlights"></ul>
+            <div class="checkbox-row">
+              <input type="checkbox" id="consentAccepted" checked />
+              <label for="consentAccepted" style="margin:0;">
+                I understand and agree to share these details for my visit slot, waterproof RFID wristband issuance, and emergency safety support.
+              </label>
+            </div>
+          </div>
+
+          <div id="regFeedback"></div>
+        </section>
+
+        <!-- STEP 5 TAB (VISIBLE ONLY AFTER REGISTRATION WHILE SESSION IS ACTIVE) -->
+        <section id="step-5" class="panel">
+          <div class="row no-print" style="justify-content:space-between;">
+            <h2 style="margin:0;">Step 5: Your Digital Entry QR Pass &amp; Registered Details</h2>
+            <span class="pill ok">Active Session Pass</span>
+          </div>
+          <div class="print-only print-pass-banner">
+            <div>
+              <h2>SECMS — Official Event Entry QR Pass</h2>
+              <p>Smart Event &amp; Crowd Management System • Valid for Counter Waterproof RFID Wristband Issuance</p>
+            </div>
+            <span class="print-pass-badge">VERIFIED PASS</span>
+          </div>
+          <div id="qrPassOutput" class="mt-12"></div>
+        </section>
+      </div>
+  </main>
+
+  <footer class="portal-footer">
+    <span><strong>SECMS</strong> — Public Self-Registration Portal • DPDP Act 2023 Compliant</span>
+    <span><a href="/index.html">← Back to Portal Home</a> • <a href="/my-history.html">Check Existing Activity</a></span>
+  </footer>
+
+  <script src="/register.js?v=3"></script>
+</body>
+</html>

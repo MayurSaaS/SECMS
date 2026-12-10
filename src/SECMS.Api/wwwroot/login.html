@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Login — SECMS Operations Portal</title>
+  <link rel="stylesheet" href="/styles.css?v=6" />
+</head>
+<body>
+  <div class="gov-ribbon"></div>
+  <div class="utility-bar">
+    <span><strong>SECMS Officials Gateway</strong> • Role-Based Access Control</span>
+    <span>Authorised Personnel Only • Audit-Logged Session</span>
+  </div>
+  <header>
+    <div class="brand-wrap">
+      <div class="brand-emblem" title="SECMS — Smart Event & Crowd Management">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12a7 7 0 0 1 14 0"/>
+          <path d="M8.5 12a3.5 3.5 0 0 1 7 0"/>
+          <circle cx="12" cy="12" r="1.3" fill="currentColor"/>
+          <path d="M4 18h16M7 15v3M12 15v3M17 15v3"/>
+        </svg>
+      </div>
+      <div class="brand">
+        <h1><span class="brand-kicker">SECMS</span>Officials &amp; Command Login</h1>
+        <p>Smart Event &amp; Crowd Management • Counter • Command &amp; Control • Admin &amp; DPO</p>
+      </div>
+    </div>
+    <div class="badges">
+      <a href="/index.html" class="secondary" style="white-space:nowrap;" title="Portal Home">Home</a>
+      <a href="/register.html" class="primary">New Visitor Registration ↗</a>
+    </div>
+  </header>
+
+  <main style="max-width:960px;">
+    <div class="grid-2 mt-18">
+      <div class="card">
+        <h2>Staff Portal Login</h2>
+        <p style="color:var(--muted); font-size:0.84rem;">
+          Sign in with your assigned Login ID and Password to access the SECMS Operations Portal.
+        </p>
+
+        <form id="loginForm" onsubmit="submitLogin(event)">
+          <label for="loginId">Login ID</label>
+          <input id="loginId" name="loginId" autocomplete="username" placeholder="Enter Login ID (e.g., admin, counter01, command01)" required />
+
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter Password" required />
+
+          <div class="row mt-18">
+            <button type="submit" class="primary">Sign In to SECMS Portal</button>
+          </div>
+        </form>
+        <div id="loginFeedback"></div>
+      </div>
+
+      <div class="card">
+        <h2>POC Evaluation Credentials</h2>
+        <p style="color:var(--muted); font-size:0.82rem;">
+          Click any role below to fill its Login ID and Password, then sign in. Admins can create additional staff accounts inside the Admin tab.
+        </p>
+        <table>
+          <thead><tr><th>Role</th><th>Login ID</th><th>Password</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>System Admin &amp; DPO</strong><br><span style="color:var(--muted); font-size:0.74rem;">All Portals + Masters + DPDP + Users</span></td>
+              <td class="mono">admin</td>
+              <td class="mono">Admin@2026</td>
+              <td><button type="button" class="secondary" onclick="fillCreds('admin','Admin@2026')">Fill</button></td>
+            </tr>
+            <tr>
+              <td><strong>Authorised Counter User</strong><br><span style="color:var(--muted); font-size:0.74rem;">QR Scan, Walk-In Reg, RFID Issue</span></td>
+              <td class="mono">counter01</td>
+              <td class="mono">Counter@2026</td>
+              <td><button type="button" class="secondary" onclick="fillCreds('counter01','Counter@2026')">Fill</button></td>
+            </tr>
+            <tr>
+              <td><strong>Command &amp; Control</strong><br><span style="color:var(--muted); font-size:0.74rem;">Live Track, Search, Zone Hold, Reports</span></td>
+              <td class="mono">command01</td>
+              <td class="mono">Command@2026</td>
+              <td><button type="button" class="secondary" onclick="fillCreds('command01','Command@2026')">Fill</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="portal-footer">
+    <span><strong>SECMS</strong> — Authorised Staff Portal</span>
+    <span><a href="/index.html">Public Home</a> • <a href="/register.html">Visitor Registration</a></span>
+  </footer>
+
+  <script src="/login.js"></script>
+</body>
+</html>
